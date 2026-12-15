@@ -6222,6 +6222,13 @@ private:
         virtual HCURSOR getCursor (ComponentPeer&) = 0;
     };
 
+    struct CursorDestructor
+    {
+        void operator() (HCURSOR ptr) const { if (ptr != nullptr) DestroyCursor (ptr); }
+    };
+
+    using CursorPtr = std::unique_ptr<std::remove_pointer_t<HCURSOR>, CursorDestructor>;
+
     class BuiltinImpl : public Impl
     {
     public:
@@ -6268,14 +6275,36 @@ private:
         }
 
     private:
-        struct CursorDestructor
-        {
-            void operator() (HCURSOR ptr) const { if (ptr != nullptr) DestroyCursor (ptr); }
-        };
-
-        using CursorPtr = std::unique_ptr<std::remove_pointer_t<HCURSOR>, CursorDestructor>;
-
         const detail::CustomMouseCursorInfo info;
+        std::map<int, CursorPtr> cursorsBySize;
+    };
+
+    // Our own I-beams: the system's IDC_IBEAM is drawn by inverting the pixels below it, and there's no vertical one.
+    // Drawn at each cursor size rather than rescaled, to stay sharp.
+    class IBeamImpl : public Impl
+    {
+    public:
+        explicit IBeamImpl (bool verticalIn) : vertical (verticalIn) {}
+
+        HCURSOR getCursor (ComponentPeer& peer) override
+        {
+            JUCE_ASSERT_MESSAGE_THREAD;
+
+            static auto getCursorSize = getCursorSizeForPeerFunction();
+
+            const auto size = getCursorSize (peer);
+            const auto iter = cursorsBySize.find (size);
+
+            if (iter != cursorsBySize.end())
+                return iter->second.get();
+
+            const auto drawn = detail::IBeamCursorImage::create (size, vertical);
+
+            return cursorsBySize.emplace (size, CursorPtr { IconConverters::createHICONFromImage (drawn.image, false, drawn.hotspot.x, drawn.hotspot.y) }).first->second.get();
+        }
+
+    private:
+        const bool vertical;
         std::map<int, CursorPtr> cursorsBySize;
     };
 
@@ -6312,7 +6341,8 @@ private:
             case ParentCursor:                  break;
             case NoCursor:                      return std::make_unique<BuiltinImpl> (nullptr);
             case WaitCursor:                    cursorName = IDC_WAIT; break;
-            case IBeamCursor:                   cursorName = IDC_IBEAM; break;
+            case IBeamCursor:                   return std::make_unique<IBeamImpl> (false);
+            case VerticalIBeamCursor:           return std::make_unique<IBeamImpl> (true);
             case PointingHandCursor:            cursorName = MAKEINTRESOURCE (32649); break;
             case CrosshairCursor:               cursorName = IDC_CROSS; break;
 

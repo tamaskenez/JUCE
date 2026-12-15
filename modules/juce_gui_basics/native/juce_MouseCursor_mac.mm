@@ -137,6 +137,7 @@ private:
                 case DraggingHandCursor:    c = [NSCursor openHandCursor]; break;
                 case WaitCursor:            c = [NSCursor arrowCursor]; break; // avoid this on the mac, let the OS provide the beachball
                 case IBeamCursor:           c = [NSCursor IBeamCursor]; break;
+                case VerticalIBeamCursor:   c = [NSCursor IBeamCursorForVerticalLayout]; break;
                 case PointingHandCursor:    c = [NSCursor pointingHandCursor]; break;
                 case LeftEdgeResizeCursor:  c = [NSCursor resizeLeftCursor]; break;
                 case RightEdgeResizeCursor: c = [NSCursor resizeRightCursor]; break;

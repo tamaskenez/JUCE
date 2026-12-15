@@ -142,6 +142,7 @@
 #include "detail/juce_FocusHelpers.h"
 #include "detail/juce_PointerState.h"
 #include "detail/juce_CustomMouseCursorInfo.h"
+#include "detail/juce_IBeamCursorImage.h"
 #include "detail/juce_MouseInputSourceImpl.h"
 #include "detail/juce_MouseInputSourceList.h"
 #include "detail/juce_ScopedMessageBoxInterface.h"

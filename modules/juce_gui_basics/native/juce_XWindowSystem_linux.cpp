@@ -2652,6 +2652,68 @@ static Cursor createDraggingHandCursor()
     return XWindowSystem::getInstance()->createCustomMouseCursorInfo (std::move (image), { 8, 7 });
 }
 
+// The I-beam of vertical text. X11's cursor font has none, so it's the cursor theme's "vertical-text" cursor, or else
+// the theme's I-beam rotated, or else our own drawing.
+static Cursor createVerticalIBeamCursor (::Display* display)
+{
+    [[maybe_unused]] int size = 0;
+
+   #if JUCE_USE_XCURSOR
+    auto* symbols = X11Symbols::getInstance();
+    Image rotated;
+    Point<int> rotatedHotspot;
+
+    {
+        XWindowSystemUtilities::ScopedXLock xLock;
+
+        if (const auto themed = symbols->xcursorLibraryLoadCursor (display, "vertical-text"); themed != Cursor{})
+            return themed;
+
+        const auto* theme = symbols->xcursorGetTheme (display);
+        size = symbols->xcursorGetDefaultSize (display);
+
+        for (const auto* name : { "text", "xterm" })
+        {
+            const std::unique_ptr<XcursorImages, void (*) (XcursorImages*)> images (
+                symbols->xcursorLibraryLoadImages (name, theme, size),
+                [] (XcursorImages* i) { X11Symbols::getInstance()->xcursorImagesDestroy (i); });
+
+            if (images == nullptr || images->nimage <= 0 || images->images[0] == nullptr)
+                continue;
+
+            // Rotated 90 degrees clockwise. Both are premultiplied ARGB.
+            const auto& source = *images->images[0];
+            const auto w = (int) source.width, h = (int) source.height;
+            rotated = Image (Image::ARGB, h, w, true);
+
+            {
+                Image::BitmapData data (rotated, Image::BitmapData::writeOnly);
+
+                for (int y = 0; y < h; ++y)
+                {
+                    for (int x = 0; x < w; ++x)
+                    {
+                        const auto p = source.pixels[y * w + x];
+                        auto* dest = reinterpret_cast<PixelARGB*> (data.getPixelPointer (h - 1 - y, x));
+                        dest->setARGB ((uint8) (p >> 24), (uint8) (p >> 16), (uint8) (p >> 8), (uint8) p);
+                    }
+                }
+            }
+
+            rotatedHotspot = { h - 1 - (int) source.yhot, (int) source.xhot };
+            break;
+        }
+    }
+
+    if (rotated.isValid())
+        if (const auto c = XWindowSystem::getInstance()->createCustomMouseCursorInfo (rotated, rotatedHotspot); c != Cursor{})
+            return c;
+   #endif
+
+    const auto drawn = detail::IBeamCursorImage::create (size > 0 ? size : 24, true);
+    return XWindowSystem::getInstance()->createCustomMouseCursorInfo (drawn.image, drawn.hotspot);
+}
+
 Cursor XWindowSystem::createStandardMouseCursor (MouseCursor::StandardCursorType type) const
 {
     if (display == nullptr)
@@ -2667,6 +2729,7 @@ Cursor XWindowSystem::createStandardMouseCursor (MouseCursor::StandardCursorType
 
         case MouseCursor::WaitCursor:                    shape = XC_watch; break;
         case MouseCursor::IBeamCursor:                   shape = XC_xterm; break;
+        case MouseCursor::VerticalIBeamCursor:           return createVerticalIBeamCursor (display);
         case MouseCursor::PointingHandCursor:            shape = XC_hand2; break;
         case MouseCursor::LeftRightResizeCursor:         shape = XC_sb_h_double_arrow; break;
         case MouseCursor::UpDownResizeCursor:            shape = XC_sb_v_double_arrow; break;

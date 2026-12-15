@@ -78,6 +78,8 @@ public:
         BottomLeftCornerResizeCursor,   /**< A platform-specific cursor for resizing the bottom-left-corner of a window. */
         BottomRightCornerResizeCursor,  /**< A platform-specific cursor for resizing the bottom-right-corner of a window. */
 
+        VerticalIBeamCursor,            /**< A horizontal I-beam for positioning within vertical text. */
+
         NumStandardCursorTypes
     };
 

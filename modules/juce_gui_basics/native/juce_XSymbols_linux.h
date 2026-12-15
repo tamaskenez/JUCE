@@ -547,6 +547,26 @@ public:
     JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorImageDestroy, xcursorImageDestroy,
                                          (XcursorImage*),
                                          void)
+
+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorLibraryLoadCursor, xcursorLibraryLoadCursor,
+                                         (::Display*, const char*),
+                                         Cursor)
+
+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorLibraryLoadImages, xcursorLibraryLoadImages,
+                                         (const char*, const char*, int),
+                                         XcursorImages*)
+
+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorImagesDestroy, xcursorImagesDestroy,
+                                         (XcursorImages*),
+                                         void)
+
+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorGetTheme, xcursorGetTheme,
+                                         (::Display*),
+                                         char*)
+
+    JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XcursorGetDefaultSize, xcursorGetDefaultSize,
+                                         (::Display*),
+                                         int)
    #endif
    #if JUCE_USE_XINERAMA
     JUCE_GENERATE_FUNCTION_WITH_DEFAULT (XineramaIsActive, xineramaIsActive,

@@ -214,6 +214,13 @@ bool X11Symbols::loadAllSymbols()
                  makeSymbolBinding (xcursorImageCreate,          "XcursorImageCreate"),
                  makeSymbolBinding (xcursorImageLoadCursor,      "XcursorImageLoadCursor"),
                  makeSymbolBinding (xcursorImageDestroy,         "XcursorImageDestroy"));
+    // For the cursors of the user's cursor theme; loaded separately, so that a failure here doesn't lose the above.
+    loadSymbols (xcursorLib,
+                 makeSymbolBinding (xcursorLibraryLoadCursor,    "XcursorLibraryLoadCursor"),
+                 makeSymbolBinding (xcursorLibraryLoadImages,    "XcursorLibraryLoadImages"),
+                 makeSymbolBinding (xcursorImagesDestroy,        "XcursorImagesDestroy"),
+                 makeSymbolBinding (xcursorGetTheme,             "XcursorGetTheme"),
+                 makeSymbolBinding (xcursorGetDefaultSize,       "XcursorGetDefaultSize"));
    #endif
    #if JUCE_USE_XINERAMA
     loadSymbols (xineramaLib,
