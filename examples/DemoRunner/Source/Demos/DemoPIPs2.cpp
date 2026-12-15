@@ -56,6 +56,7 @@
 #include "../../../GUI/LookAndFeelDemo.h"
 #include "../../../GUI/MDIDemo.h"
 #include "../../../GUI/MenusDemo.h"
+#include "../../../GUI/MouseCursorDemo.h"
 #include "../../../GUI/MultiTouchDemo.h"
 #if JUCE_OPENGL
  #include "../../../GUI/OpenGLAppDemo.h"
@@ -102,6 +103,7 @@ void registerDemos_Two() noexcept
     REGISTER_DEMO (LookAndFeelDemo,           GUI, false)
     REGISTER_DEMO (MDIDemo,                   GUI, false)
     REGISTER_DEMO (MenusDemo,                 GUI, false)
+    REGISTER_DEMO (MouseCursorDemo,           GUI, false)
     REGISTER_DEMO (MultiTouchDemo,            GUI, false)
    #if JUCE_OPENGL
     REGISTER_DEMO (OpenGLAppDemo,             GUI, true)
